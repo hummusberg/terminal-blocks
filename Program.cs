@@ -14,8 +14,8 @@ class Program {
 
         bool close = false;
 
-        int startPosX = 0;
-        int startPosY = 0;
+        int startPosX = 4;
+        int startPosY = -2;
         int startPosZ = 0;
 
         int posX = startPosX;
@@ -251,16 +251,17 @@ class Program {
 	    }
         }
 	void generateTerrain() {
-
+	    Console.Clear();
+	    string generatingMessage = "Generating Terrain...";
+	    Console.SetCursorPosition((Console.BufferWidth - generatingMessage.Length / 2 - 1) / 2, Console.BufferHeight / 2);
+	    Console.Write(generatingMessage);
 	    seed = new Random().Next();
 	    
 	    Random random = new(seed);
 
 	    FastNoiseLite noise = new();
 	    
-	    noise.SetSeed(seed);
-	    
-	    
+	    noise.SetSeed(seed); 
 
 	    noise.SetNoiseType(NoiseType.OpenSimplex2);
 	    
@@ -326,9 +327,9 @@ class Program {
             for (int y = 0; y <= shape.Length - 1; y++) {
                 for (int x = 0; x <= shape[0].Length - 1; x++) {
                     if (shape[y][x] == '■') {
-                        addColor(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, Color.Black);
+                        addColor(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, darken(color, 90));
                     } else if (shape[y][x] == '*') {
-                        addColor(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, darken(color));
+                        addColor(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, darken(color, 50));
                     } else if (shape[y][x] == '-') {
                         addColor(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, color);
                     } else if (shape[y][x] == '@') {
@@ -338,8 +339,9 @@ class Program {
             }
         }
 
-        Color darken(Color color) {
-            Color newColor = Color.FromArgb(color.R / 2, color.G / 2, color.B / 2);
+        Color darken(Color color, float percentTint) {
+	    float divider = (100 - percentTint) / 100;
+            Color newColor = Color.FromArgb((int)(color.R * divider), (int)(color.G * divider), (int)(color.B * divider));
             return newColor;
         }
 
@@ -420,7 +422,7 @@ class Program {
                     if (outline[y][x] == '■') {
                         addColorScren(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, Color.Black);
                     } else if (outline[y][x] == '*') {
-                        addColorScren(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, darken(color));
+                        addColorScren(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, darken(color, 50));
                     } else if (outline[y][x] == '-') {
                         addColorScren(x + posX * 6 + posZ * 6, y + posY * 4 + posX * 3 - posZ * 3, color);
                     } else if (outline[y][x] == '@') {
@@ -479,22 +481,22 @@ class Program {
                         break;
                     case Direction.Left:
 			for (int i = 0; i < blocks.Length; i++) {
-			    blocks[i].posZ++;
+			    blocks[i].posZ--;
 			}
                         break;
                     case Direction.Right:
 			for (int i = 0; i < blocks.Length; i++) {
-			    blocks[i].posZ--;
+			    blocks[i].posZ++;
 			}
                         break;
                     case Direction.Forward:
 			for (int i = 0; i < blocks.Length; i++) {
-			    blocks[i].posX++;
+			    blocks[i].posX--;
 			}
                         break;
                     case Direction.Backward:
 			for (int i = 0; i < blocks.Length; i++) {
-			    blocks[i].posX--;
+			    blocks[i].posX++;
 			}
                         break;
                     default:
