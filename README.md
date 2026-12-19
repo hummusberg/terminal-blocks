@@ -43,7 +43,3 @@ Write save name as a argument to display image and quit.
 
 ### Baloon:
 <img width="352" height="352" alt="image" src="https://github.com/user-attachments/assets/c63bbc47-89ce-4a41-8db0-8ddd1ea7ae64" />
-
-## TODO:
-
-I plan on adding a terrain generator and maybe a survival mode.
