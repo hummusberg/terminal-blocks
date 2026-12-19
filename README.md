@@ -1,4 +1,3 @@
-
 <img width="170" height="170" alt="image" src="https://github.com/user-attachments/assets/266cf433-5f00-4e89-a750-53b9763897b4" /> 
 
 # terminal-blocks 
@@ -34,6 +33,12 @@ Run the executable to enter build mode.
 
 Write save name as a argument to display image and quit.
 
+## Requirements:
+
+Any smart terminal (The legacy windows terminal will not work).
+
+You don't need anything else the binary is self contained.
+
 ## Examples:
 ### Island:
 <img width="558" height="558" alt="image" src="https://github.com/user-attachments/assets/84cb9975-0431-487e-86d1-6f80587d4c3b" />
@@ -49,4 +54,5 @@ Write save name as a argument to display image and quit.
 
 ### Terrain:
 <img width="1474" height="1208" alt="image" src="https://github.com/user-attachments/assets/613bfcec-9d3e-43fe-a2f7-8d0bb9968593" />
+
 
