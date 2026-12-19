@@ -472,31 +472,37 @@ class Program {
                     case Direction.Up:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posY++;
+			    blocks[i].depth = blocks[i].posX * 3 - blocks[i].posZ * 3 - blocks[i].posY * 4;
 			}
                         break;
                     case Direction.Down:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posY--;
+			    blocks[i].depth = blocks[i].posX * 3 - blocks[i].posZ * 3 - blocks[i].posY * 4;
 			}
                         break;
                     case Direction.Left:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posZ--;
+			    blocks[i].depth = blocks[i].posX * 3 - blocks[i].posZ * 3 - blocks[i].posY * 4;
 			}
                         break;
                     case Direction.Right:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posZ++;
+			    blocks[i].depth = blocks[i].posX * 3 - blocks[i].posZ * 3 - blocks[i].posY * 4;
 			}
                         break;
                     case Direction.Forward:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posX--;
+			    blocks[i].depth = blocks[i].posX * 3 - blocks[i].posZ * 3 - blocks[i].posY * 4;
 			}
                         break;
                     case Direction.Backward:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posX++;
+			    blocks[i].depth = blocks[i].posX * 3 - blocks[i].posZ * 3 - blocks[i].posY * 4;
 			}
                         break;
                     default:
