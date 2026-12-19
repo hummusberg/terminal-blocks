@@ -47,6 +47,6 @@ Write save name as a argument to display image and quit.
 ### Baloon:
 <img width="352" height="352" alt="image" src="https://github.com/user-attachments/assets/c63bbc47-89ce-4a41-8db0-8ddd1ea7ae64" />
 
-## Terrain:
+### Terrain:
 <img width="1474" height="1208" alt="image" src="https://github.com/user-attachments/assets/613bfcec-9d3e-43fe-a2f7-8d0bb9968593" />
 
