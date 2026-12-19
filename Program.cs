@@ -1,18 +1,21 @@
 ﻿using System.Drawing;
+using System.Text;
 using System.Text.Json;
+using static FastNoiseLite;
 
-class Program
-{
-    static void Main(string[] args)
-    {
+#pragma warning disable CS8604
+#pragma warning disable CS8602
+#pragma warning disable CS8600
+
+class Program {
+    static void Main(string[] args) {
         Console.Clear();
         Console.CursorVisible = false;
 
-
         bool close = false;
 
-        int startPosX = 18;
-        int startPosY = -4;
+        int startPosX = 0;
+        int startPosY = 0;
         int startPosZ = 0;
 
         int posX = startPosX;
@@ -56,6 +59,9 @@ class Program
 
         string[,] canvas = new string[Console.BufferWidth, Console.BufferHeight];
         string print = "";
+	StringBuilder stringBuilder = new();
+
+	int seed = 0;
 
         for (int x = 0; x < Console.BufferWidth; x++) {
             for (int y = 0; y < Console.BufferHeight; y++) {
@@ -69,10 +75,8 @@ class Program
             bool success = true;
             try {
                 string json = File.ReadAllText("saves/" + args[0] + ".json");
-#pragma warning disable CS8600
-                blocks = JsonSerializer.Deserialize<IsoBlock[]>(json);
-#pragma warning restore CS8600
-            }
+		blocks = JsonSerializer.Deserialize<IsoBlock[]>(json);
+	    }
             catch (FileNotFoundException exception) {
                 success = false;
                 Console.WriteLine("Save file " + exception.FileName + " not found");
@@ -85,6 +89,237 @@ class Program
             }
         }
         render();
+
+	TimeSpan keyCooldown = TimeSpan.FromMilliseconds(1);
+	DateTime lastKeyTime = DateTime.MinValue;
+	
+	ConsoleKey key;
+
+        while (true) {
+	    key = Console.ReadKey().Key;
+            switch (key) {
+                case ConsoleKey.W:
+                    posX--;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.A:
+                    posZ--;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.S:
+                    posX++;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D:
+                    posZ++;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.Q:
+                    posY--;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.E:
+                    posY++;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.B:
+                    newCube(posX, posY, posZ, currentColor);
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.R:
+                    removeCube(posX, posY, posZ);
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.O:
+                    goToOrigin();
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.C:
+                    blocks = [];
+                    goToOrigin();
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.P:
+                    save();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.L:
+                    load();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D1:
+                    currentColor = color1;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D2:
+                    currentColor = color2;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D3:
+                    currentColor = color3;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D4:
+                    currentColor = color4;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D5:
+                    currentColor = color5;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D6:
+                    currentColor = color6;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D7:
+                    currentColor = color7;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D8:
+                    currentColor = color8;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.D9:
+                    currentColor = color9;
+                    renderCursorOnly();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.Escape:
+                    Environment.Exit(0);
+                    lastKeyTime = DateTime.Now;
+		    break;
+		case ConsoleKey.G:
+		    generateTerrain();
+		    lastKeyTime = DateTime.Now;
+		    break;
+            }
+	    if (DateTime.Now - lastKeyTime < keyCooldown) {
+		continue;
+	    }
+	    switch(key) {
+                case ConsoleKey.UpArrow:
+                    shift(Direction.Forward);
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.DownArrow:
+                    shift(Direction.Backward);
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.LeftArrow:
+                    shift(Direction.Left);
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.RightArrow:
+                    shift(Direction.Right);
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.N:
+                    shift(Direction.Up);
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                case ConsoleKey.M:
+                    shift(Direction.Down);
+                    render();
+                    lastKeyTime = DateTime.Now;
+		    break;
+                default:
+		    renderCursorOnly();
+		    break;
+	    }
+        }
+	void generateTerrain() {
+
+	    seed = new Random().Next();
+	    
+	    Random random = new(seed);
+
+	    FastNoiseLite noise = new();
+	    
+	    noise.SetSeed(seed);
+	    
+	    
+
+	    noise.SetNoiseType(NoiseType.OpenSimplex2);
+	    
+	    noise.SetFractalType(FractalType.Ridged);
+
+	    int[,] noiseData = new int[128, 128];
+	    
+	    int height = 0;
+	    float noiseHeight = 0;
+
+	    Color color = color1;
+	    
+	    blocks = [];
+
+	    for (int x = -64; x < 128; x++) {
+		for (int z = -64; z < 128; z++) {
+		    noiseHeight = noise.GetNoise(x, z);
+		    if (noiseHeight >= 0.2) {
+			color = color2;
+			height = -1;
+			if (random.Next(0, 200) == 1) {
+			    addTree(x, height - 1, z);
+			}
+			if (random.Next(0, 500) == 1) {
+			    addRock(x, height - 1, z);
+			}
+		    } else if (noiseHeight >= -0.2) {
+			color = color3;
+			height = -1;
+		    } else {
+			color = color1;
+			height = 0;
+		    }
+		    newCube(x, height, z, color); 
+		}
+	    }
+	    render();
+	}
+	
+	void addTree(int posX, int posY, int posZ) {
+	    for (int i = 0; i <= 3; i++) {
+		newCube(posX, posY - i, posZ, color7);
+	    }
+	    for (int i = -2; i <= 2; i++) {
+		newCube(posX - i, posY - 4, posZ, color2);
+		newCube(posX, posY - 4, posZ - i, color2);
+	    }
+	    newCube(posX, posY - 3, posZ + 3, color2);
+	    newCube(posX, posY - 3, posZ - 3, color2);
+	    newCube(posX + 3, posY - 3, posZ, color2);
+	    newCube(posX - 3, posY - 3, posZ, color2);
+	}
+
+	void addRock(int posX, int posY, int posZ) {
+	    for (int i = -1; i <= 1; i++) {
+		newCube(posX + i, posY, posZ, color9);
+		newCube(posX, posY, posZ + i, color9);
+	    }
+	}
 
         void addBlock(int posX, int posY, int posZ, string[] shape, string blockColor) {
             Color color = ColorTranslator.FromHtml(blockColor);
@@ -110,13 +345,13 @@ class Program
 
         void addColor(int x, int y, Color color) {
             if (x < 0 || x >= Console.BufferWidth || y < 0 || y >= Console.BufferHeight) {
-                return;
-            }
+		return;
+	    }
             canvas[x, y] = $"{(char)0x1b}[48;2;{color.R};{color.G};{color.B}m" + " " + $"{(char)0x1b}[0m";
         }
 
         void addColorScren(int x, int y, Color color) {
-            if (x < 0 || x >= Console.BufferWidth || y < 0 || y >= Console.BufferHeight) {
+            if (x < 0 || x >= Console.BufferWidth || y <= 0 || y >= Console.BufferHeight) {
                 return;
             }
             Console.SetCursorPosition(x, y - 1);
@@ -131,51 +366,44 @@ class Program
                 }
             }
 
-            blocks = [.. blocks.OrderBy(block => block.depth)];
-            for (int i = 0; i < blocks.Length; i++) {
+	    blocks = [.. blocks.OrderBy(block => block.depth)];
+	    for (int i = 0; i < blocks.Length; i++) {
                 addBlock(blocks[i].posX, blocks[i].posY, blocks[i].posZ, blocks[i].shape, blocks[i].color);
             }
-
-            for (int y = 0; y < Console.BufferHeight; y++) {
+            
+	    for (int y = 0; y < Console.BufferHeight; y++) {
                 for (int x = 0; x < Console.BufferWidth; x++) {
-                    print += canvas[x, y];
+                    stringBuilder.Append(canvas[x, y]);
                 }
-                print += "\n";
+                stringBuilder.Append('\n');
             }
-
-            Console.Clear();
-            Console.Write(print);
-            addOutline(posX, posY, posZ);
-            if (!close) {
-                Console.SetCursorPosition(0, Console.BufferHeight);
-                Console.Write("Controls: Move - WASDQE, Shift - Arrow keys NM, Change Color - 1-9, Build - B, Remove - R, Clear - C, Go to start - O, Save - P, Load - L, Quit - Esc");
-                Console.SetCursorPosition(0, 0);
-            }
+	    print = stringBuilder.ToString();
+	    stringBuilder.Clear();
+	    renderCursorOnly();
         }
 
         void renderCursorOnly() {
             Console.Clear();
-            Console.Write(print);
-            addOutline(posX, posY, posZ);
-	    Console.SetCursorPosition(0, Console.BufferHeight);
-	    Console.Write("Controls: Move - WASDQE, Shift - Arrow keys NM, Change Color - 1-9, Build - B, Remove - R, Clear - C, Go to start - O, Save - P, Load - L, Quit - Esc");
+            Console.Out.Write(print);
+	    addOutline(posX, posY, posZ);
+	    if (!close) {
+		Console.SetCursorPosition(0, Console.BufferHeight);
+		Console.Write("Controls: Move - WASDQE, Shift - Arrow keys NM, Change Color - 1-9, Build - B, Remove - R, Clear - C, Go to start - O, Save - P, Load - L, Generate Terrain - G, Quit - Esc || Seed: " + seed);
+	    }
 	    Console.SetCursorPosition(0, 0);
         }
 
         void newCube(int x, int y, int z, Color color) {
-#pragma warning disable CS8602
-            blocks = [.. blocks, new IsoBlock(x, y, z, cube, ColorTranslator.ToHtml(color))];
-#pragma warning restore CS8602
+            removeCube(x, y ,z);
+	    blocks = [.. blocks, new IsoBlock(x, y, z, cube, ColorTranslator.ToHtml(color))];
         }
 
-        void removeCube() {
-#pragma warning disable CS8602
+        void removeCube(int posX, int posY, int posZ) {
             for (int i = 0; i < blocks.Length; i++) {
                 if (blocks[i].posX == posX && blocks[i].posY == posY && blocks[i].posZ == posZ) {
                     blocks = [.. blocks.Where((item1, item2) => item2 != i)];
                 }
             }
-#pragma warning restore CS8602
         }
         void goToOrigin() {
             posX = startPosX;
@@ -205,9 +433,7 @@ class Program
         void save() {
             Console.Clear();
             Console.Write("Enter save name: ");
-#pragma warning disable CS8600
             string name = Console.ReadLine();
-#pragma warning restore CS8600
             string json = JsonSerializer.Serialize(blocks);
             if (!Directory.Exists(Directory.GetCurrentDirectory() + "/saves")) {
                 Directory.CreateDirectory(Directory.GetCurrentDirectory() + "/saves");
@@ -221,9 +447,7 @@ class Program
         void load() {
             Console.Clear();
             Console.Write("Enter save name: ");
-#pragma warning disable CS8600
             string name = Console.ReadLine();
-#pragma warning restore CS8600
             bool success = true;
             try {
                 string json = File.ReadAllText("saves/" + name + ".json");
@@ -238,169 +462,43 @@ class Program
             }
             Console.WriteLine("Press any key to continue");
             Console.ReadKey();
+	    render();
         }
 
         void shift(Direction direction) {
-#pragma warning disable CS8602
                 switch (direction) {
                     case Direction.Up:
-			for (int i = 0; i < blocks.Length; i++) {
-			    blocks[i].posY--;
-			}
-                        break;
-                    case Direction.Down:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posY++;
 			}
                         break;
-                    case Direction.Left:
+                    case Direction.Down:
 			for (int i = 0; i < blocks.Length; i++) {
-			    blocks[i].posZ--;
+			    blocks[i].posY--;
 			}
                         break;
-                    case Direction.Right:
+                    case Direction.Left:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posZ++;
 			}
                         break;
-                    case Direction.Forward:
+                    case Direction.Right:
 			for (int i = 0; i < blocks.Length; i++) {
-			    blocks[i].posX--;
+			    blocks[i].posZ--;
 			}
                         break;
-                    case Direction.Backward:
+                    case Direction.Forward:
 			for (int i = 0; i < blocks.Length; i++) {
 			    blocks[i].posX++;
 			}
                         break;
+                    case Direction.Backward:
+			for (int i = 0; i < blocks.Length; i++) {
+			    blocks[i].posX--;
+			}
+                        break;
                     default:
                         break;
-            }
-#pragma warning restore CS8602
-        }
-
-
-        while (true) {
-            switch (Console.ReadKey().Key) {
-                case ConsoleKey.W:
-                    posX--;
-                    renderCursorOnly();
-                    break;
-                case ConsoleKey.A:
-                    posZ--;
-                    renderCursorOnly();
-                    break;
-                case ConsoleKey.S:
-                    posX++;
-                    renderCursorOnly();
-                    break;
-                case ConsoleKey.D:
-                    posZ++;
-                    renderCursorOnly();
-                    break;
-                case ConsoleKey.Q:
-                    posY--;
-                    renderCursorOnly();
-                    break;
-                case ConsoleKey.E:
-                    posY++;
-                    renderCursorOnly();
-                    break;
-                case ConsoleKey.B:
-                    newCube(posX, posY, posZ, currentColor);
-                    render();
-                    break;
-                case ConsoleKey.R:
-                    removeCube();
-                    render();
-                    break;
-                case ConsoleKey.O:
-                    goToOrigin();
-                    render();
-                    break;
-                case ConsoleKey.C:
-                    blocks = [];
-                    goToOrigin();
-                    render();
-                    break;
-                case ConsoleKey.P:
-                    save();
-                    break;
-                case ConsoleKey.L:
-                    load();
-                    break;
-                case ConsoleKey.D1:
-                    currentColor = color1;
-                    render();
-                    break;
-                case ConsoleKey.D2:
-                    currentColor = color2;
-                    render();
-                    break;
-                case ConsoleKey.D3:
-                    currentColor = color3;
-                    render();
-                    break;
-                case ConsoleKey.D4:
-                    currentColor = color4;
-                    render();
-                    break;
-                case ConsoleKey.D5:
-                    currentColor = color5;
-                    render();
-                    break;
-                case ConsoleKey.D6:
-                    currentColor = color6;
-                    render();
-                    break;
-                case ConsoleKey.D7:
-                    currentColor = color7;
-                    render();
-                    break;
-                case ConsoleKey.D8:
-                    currentColor = color8;
-                    render();
-                    break;
-                case ConsoleKey.D9:
-                    currentColor = color9;
-                    render();
-                    break;
-                case ConsoleKey.UpArrow:
-                    shift(Direction.Forward);
-                    posX--;
-                    render();
-                    break;
-                case ConsoleKey.DownArrow:
-                    shift(Direction.Backward);
-                    posX++;
-                    render();
-                    break;
-                case ConsoleKey.LeftArrow:
-                    shift(Direction.Left);
-                    posZ--;
-                    render();
-                    break;
-                case ConsoleKey.RightArrow:
-                    shift(Direction.Right);
-                    posZ++;
-                    render();
-                    break;
-                case ConsoleKey.N:
-                    shift(Direction.Up);
-                    posY--;
-                    render();
-                    break;
-                case ConsoleKey.M:
-                    shift(Direction.Down);
-                    posY++;
-                    render();
-                    break;
-                case ConsoleKey.Escape:
-                    Environment.Exit(0);
-                    break;
-                default:
-                    render();
-                    break;
             }
         }
     }
